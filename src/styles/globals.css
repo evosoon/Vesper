@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Surface & Background */
+  --color-background: #F4F4F5;
+  --color-surface-1: #FFFFFF;
+  --color-surface-2: #FAFAFA;
+  --color-surface-3: #F4F4F5;
+
+  /* Borders */
+  --color-border-1: #E4E4E7;
+  --color-border-2: #D4D4D8;
+
+  /* Text */
+  --color-text-1: #09090B;
+  --color-text-2: #3F3F46;
+  --color-text-3: #71717A;
+  --color-text-4: #A1A1AA;
+
+  /* Accent (Primary Blue) */
+  --color-accent: #2563EB;
+  --color-accent-light: #EFF6FF;
+  --color-accent-dark: #1D4ED8;
+
+  /* Semantic */
+  --color-green: #16A34A;
+  --color-green-light: #F0FDF4;
+  --color-amber: #D97706;
+  --color-amber-light: #FFFBEB;
+  --color-purple: #7C3AED;
+  --color-purple-light: #F5F3FF;
+  --color-pink: #E11D48;
+  --color-pink-light: #FFF1F2;
+  --color-red: #DC2626;
+  --color-red-light: #FEF2F2;
+  --color-hover: #FAFAFA;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Radii */
+  --radius-card: 16px;
+  --radius-button: 10px;
+  --radius-badge: 6px;
+  --radius-input: 10px;
+  --radius-icon: 10px;
+
+  /* Shadows */
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.02);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 24px 80px rgba(0, 0, 0, 0.15);
+  --shadow-accent: 0 2px 4px rgba(37, 99, 235, 0.15);
+  --shadow-accent-hover: 0 4px 12px rgba(37, 99, 235, 0.25);
+
+  /* Breakpoints */
+  --breakpoint-tablet: 900px;
+}
+
+/* ===== Base Styles ===== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text-1);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::placeholder {
+  color: var(--color-text-4);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ===== Animations ===== */
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes count-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Utility animation classes */
+.animate-slide-up {
+  animation: slide-up 0.2s ease both;
+}
+
+.animate-page-in {
+  animation: page-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease both;
+}
+
+.animate-count-up {
+  animation: count-up 0.3s ease both;
+}
