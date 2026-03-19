@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 
+import { MSWInit } from '@/mocks/msw-init';
 import { QueryProvider } from '@/lib/providers/query-provider';
 
 import '@/styles/globals.css';
@@ -42,7 +43,9 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className={`${jakarta.variable} ${jetbrains.variable}`}>
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        <MSWInit>
+          <QueryProvider>{children}</QueryProvider>
+        </MSWInit>
       </body>
     </html>
   );

@@ -99,7 +99,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             S
           </div>
           <div>
-            <div className="text-sm font-semibold">Steadon</div>
+            <div className="text-sm font-semibold">evion</div>
             <div className="text-xs text-text-3">超级管理员</div>
           </div>
         </div>

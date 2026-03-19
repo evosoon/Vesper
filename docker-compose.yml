@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  # ---- Frontend (Next.js) ----
+  vesper-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vesper-web
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      - API_BACKEND_URL=http://vesper-api:8080
+      - NEXT_PUBLIC_ENABLE_MOCKS=false
+    depends_on:
+      vesper-api:
+        condition: service_healthy
+    networks:
+      - vesper-net
+
+  # ---- Backend (Spring Boot / Go / etc.) ----
+  vesper-api:
+    image: vesper-api:latest          # Replace with your actual backend image
+    container_name: vesper-api
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/vesper?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=vesper
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-vesper123}
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:8080/actuator/health']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vesper-net
+
+  # ---- MySQL ----
+  mysql:
+    image: mysql:8.0
+    container_name: vesper-mysql
+    restart: unless-stopped
+    ports:
+      - '3306:3306'
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD:-root123}
+      - MYSQL_DATABASE=vesper
+      - MYSQL_USER=vesper
+      - MYSQL_PASSWORD=${DB_PASSWORD:-vesper123}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vesper-net
+
+  # ---- Redis ----
+  redis:
+    image: redis:7-alpine
+    container_name: vesper-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vesper-net
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  vesper-net:
+    driver: bridge
