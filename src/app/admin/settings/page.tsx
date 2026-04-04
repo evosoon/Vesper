@@ -34,7 +34,7 @@ function ToggleSwitch({
       }`}
     >
       <span
-        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform ${
+        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-surface-1 shadow-sm ring-0 transition-transform ${
           checked ? 'translate-x-5' : 'translate-x-0'
         }`}
       />
@@ -73,10 +73,28 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-6">
+      <header className="space-y-3 pb-2">
+        <div className="flex items-center gap-2">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full bg-accent shadow-[0_0_0_4px_var(--color-accent-light)]"
+            aria-hidden
+          />
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-4">系统</span>
+        </div>
+        <div>
+          <h2 className="text-2xl font-extrabold tracking-tight text-text-1">站点设置</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-text-3">
+            站点文案、功能开关与 Chat 提示词；保存后对前台生效。
+          </p>
+        </div>
+      </header>
+
       {/* Site Info */}
-      <div className="rounded-card border border-border-1 bg-surface-1 p-6 shadow-card">
-        <h3 className="mb-5 text-base font-bold">站点信息</h3>
-        <div className="space-y-4">
+      <div className="overflow-hidden rounded-card border border-border-1 bg-surface-1 shadow-card ring-1 ring-border-1/40">
+        <div className="border-b border-border-1 bg-surface-2/50 px-6 py-3.5">
+          <h3 className="text-sm font-bold text-text-1">站点信息</h3>
+        </div>
+        <div className="space-y-4 p-6">
           <div>
             <label className="mb-1.5 block text-[13px] font-medium text-text-2">站点名称</label>
             <input
@@ -97,9 +115,11 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Chat Config */}
-      <div className="rounded-card border border-border-1 bg-surface-1 p-6 shadow-card">
-        <h3 className="mb-5 text-base font-bold">Chat 配置</h3>
-        <div>
+      <div className="overflow-hidden rounded-card border border-border-1 bg-surface-1 shadow-card ring-1 ring-border-1/40">
+        <div className="border-b border-border-1 bg-surface-2/50 px-6 py-3.5">
+          <h3 className="text-sm font-bold text-text-1">Chat 配置</h3>
+        </div>
+        <div className="p-6">
           <label className="mb-1.5 block text-[13px] font-medium text-text-2">
             系统提示词 (System Prompt)
           </label>
@@ -114,9 +134,11 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Feature Toggles */}
-      <div className="rounded-card border border-border-1 bg-surface-1 p-6 shadow-card">
-        <h3 className="mb-5 text-base font-bold">功能开关</h3>
-        <div className="space-y-4">
+      <div className="overflow-hidden rounded-card border border-border-1 bg-surface-1 shadow-card ring-1 ring-border-1/40">
+        <div className="border-b border-border-1 bg-surface-2/50 px-6 py-3.5">
+          <h3 className="text-sm font-bold text-text-1">功能开关</h3>
+        </div>
+        <div className="space-y-4 p-6">
           {[
             {
               label: '开放注册',

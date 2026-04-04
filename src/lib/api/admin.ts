@@ -50,7 +50,20 @@ export function getAdminSubmissions(params?: { status?: string; page?: number; s
 }
 
 export function reviewSubmission(data: ReviewSubmissionRequest) {
-  return apiPost<ReviewSubmissionResponse>('api/admin/submissions/review', data);
+  const body =
+    data.action === 'approve'
+      ? {
+          submissionId: data.submissionId,
+          action: 'approve' as const,
+          category: data.category,
+          // 仅严格为 true 时标精选，避免异常真值或序列化歧义
+          isFeatured: data.isFeatured === true,
+        }
+      : {
+          submissionId: data.submissionId,
+          action: 'reject' as const,
+        };
+  return apiPost<ReviewSubmissionResponse>('api/admin/submissions/review', body);
 }
 
 // Users

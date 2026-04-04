@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Logo } from '@/components/layout/logo';
+import { GoogleLoginButton } from '@/components/auth/google-login-button';
 import { register as registerApi } from '@/lib/api/auth';
 import { useAuthStore } from '@/lib/stores/auth-store';
 import { registerSchema, type RegisterFormValues } from '@/lib/utils/schemas';
@@ -54,6 +55,14 @@ export default function RegisterPage() {
           {serverError}
         </div>
       )}
+
+      <GoogleLoginButton context="注册" />
+
+      <div className="my-5 flex items-center gap-3">
+        <div className="h-px flex-1 bg-border-1" />
+        <span className="text-xs font-medium text-text-4">或</span>
+        <div className="h-px flex-1 bg-border-1" />
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>

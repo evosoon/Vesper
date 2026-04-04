@@ -1,5 +1,5 @@
 import { apiPost } from './client';
-import type { AuthResponse, LoginRequest, RegisterRequest } from './types';
+import type { AuthResponse, GoogleLoginRequest, LoginRequest, RegisterRequest } from './types';
 
 export function login(data: LoginRequest) {
   return apiPost<AuthResponse>('api/auth/login', data);
@@ -7,6 +7,10 @@ export function login(data: LoginRequest) {
 
 export function register(data: RegisterRequest) {
   return apiPost<AuthResponse>('api/auth/register', data);
+}
+
+export function googleLogin(data: GoogleLoginRequest) {
+  return apiPost<AuthResponse>('api/auth/google', data);
 }
 
 export function logout() {

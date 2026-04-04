@@ -1,6 +1,12 @@
 'use client';
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+  useMutation,
+  useQueryClient,
+  type UseQueryOptions,
+} from '@tanstack/react-query';
 
 import {
   getDashboard,
@@ -25,12 +31,17 @@ import type {
   UpdateUserRequest,
   AppointUserRequest,
   SiteSettings,
+  DashboardStats,
 } from '@/lib/api/types';
 
-export function useDashboard() {
+export function useDashboard(
+  options?: Pick<UseQueryOptions<DashboardStats>, 'enabled' | 'staleTime'>,
+) {
   return useQuery({
     queryKey: ['admin', 'dashboard'],
     queryFn: getDashboard,
+    enabled: options?.enabled ?? true,
+    staleTime: options?.staleTime,
   });
 }
 
@@ -69,6 +80,7 @@ export function useAdminSubmissions(status = 'pending') {
   return useQuery({
     queryKey: ['admin', 'submissions', status],
     queryFn: () => getAdminSubmissions({ status }),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -76,7 +88,10 @@ export function useReviewSubmission() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: ReviewSubmissionRequest) => reviewSubmission(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'submissions'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'submissions'] });
+      qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
+    },
   });
 }
 

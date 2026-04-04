@@ -72,6 +72,16 @@ export const handlers = [
 
   http.post('*/api/auth/logout', () => ok(null)),
 
+  http.post('*/api/auth/google', async ({ request }) => {
+    const body = (await request.json()) as { credential: string };
+    if (!body.credential) return err(1001, '缺少 Google 凭证');
+
+    const token = crypto.randomUUID();
+    const userId = nextUserId++;
+    tokens.set(token, userId);
+    return ok({ token, userId, username: 'google-user', role: 'user' });
+  }),
+
   // --- Resources ---
 
   http.get('*/api/resources', ({ request }) => {
@@ -118,6 +128,23 @@ export const handlers = [
         upvoteCount: r.upvoteCount,
       }));
     return ok(hot);
+  }),
+
+  http.get('*/api/stats/contributor-rank', ({ request }) => {
+    const url = new URL(request.url);
+    const size = Math.min(20, Math.max(1, parseInt(url.searchParams.get('size') || '8', 10)));
+    const counts: Record<string, number> = {};
+    mockResources
+      .filter((r) => r.status === 'live')
+      .forEach((r) => {
+        const name = r.submitterName?.trim() || '匿名';
+        counts[name] = (counts[name] || 0) + 1;
+      });
+    const list = Object.entries(counts)
+      .map(([username, resourceCount]) => ({ username, resourceCount }))
+      .sort((a, b) => b.resourceCount - a.resourceCount)
+      .slice(0, size);
+    return ok(list);
   }),
 
   http.get('*/api/resources/:id', ({ params }) => {

@@ -1,11 +1,12 @@
 'use client';
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { getResources, getHotResources } from '@/lib/api/resources';
 import { toggleVote } from '@/lib/api/votes';
 import { getComments, createComment } from '@/lib/api/comments';
 import { getTags } from '@/lib/api/tags';
+import { getContributorRank } from '@/lib/api/contributors';
 import type { ResourceListParams, ResourceVO, PaginatedList } from '@/lib/api/types';
 
 // ===== Resources =====
@@ -14,6 +15,7 @@ export function useResources(params?: ResourceListParams) {
   return useQuery({
     queryKey: ['resources', params],
     queryFn: () => getResources(params),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -21,6 +23,14 @@ export function useHotResources() {
   return useQuery({
     queryKey: ['resources', 'hot'],
     queryFn: getHotResources,
+  });
+}
+
+export function useContributorRank(size = 8) {
+  return useQuery({
+    queryKey: ['stats', 'contributor-rank', size],
+    queryFn: () => getContributorRank(size),
+    staleTime: 60_000,
   });
 }
 
@@ -92,7 +102,10 @@ export function useCreateComment() {
   return useMutation({
     mutationFn: createComment,
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['comments', variables.resourceId] });
+      const id = variables.resourceId;
+      queryClient.invalidateQueries({ queryKey: ['comments', id] });
+      queryClient.invalidateQueries({ queryKey: ['resources'] });
+      queryClient.invalidateQueries({ queryKey: ['resource', id] });
     },
   });
 }

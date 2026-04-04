@@ -19,6 +19,10 @@ export interface RegisterRequest {
   password: string;
 }
 
+export interface GoogleLoginRequest {
+  credential: string;
+}
+
 export interface AuthResponse {
   token: string;
   userId: number;
@@ -37,6 +41,8 @@ export interface ResourceVO {
   title: string;
   url: string;
   description: string;
+  /** 用户提交时的推荐理由（精选卡片展示；后端未返回时可空） */
+  reason?: string;
   category: CategoryType;
   iconUrl?: string;
   upvoteCount: number;
@@ -71,6 +77,12 @@ export interface HotResourceVO {
   description: string;
   iconUrl?: string;
   upvoteCount: number;
+}
+
+/** 首页侧栏：按已上架资源数统计的贡献者排行 */
+export interface ContributorRankItem {
+  username: string;
+  resourceCount: number;
 }
 
 // ===== Vote =====
@@ -189,7 +201,7 @@ export interface AdminSubmissionVO {
   id: number;
   title: string;
   url: string;
-  description: string;
+  description?: string;
   reason: string;
   tagsRaw: string;
   submitterName: string;

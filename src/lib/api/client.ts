@@ -16,8 +16,16 @@ function getToken(): string | null {
   return localStorage.getItem('vesper_token');
 }
 
+/**
+ * 无协议前缀时补成根路径 `/api/...`，避免在 `/admin` 等子路由下被解析成 `/admin/api/...` 导致 404。
+ */
+function resolveRequestPath(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  return path.startsWith('/') ? path : `/${path}`;
+}
+
 const api: KyInstance = ky.create({
-  prefixUrl: process.env.NEXT_PUBLIC_API_BASE_URL || '',
+  prefixUrl: process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, '') || '',
   timeout: 15000,
   hooks: {
     beforeRequest: [
@@ -47,7 +55,7 @@ export async function apiGet<T>(path: string, searchParams?: Record<string, any>
     }
   }
 
-  const res = await api.get(path, { searchParams: cleaned }).json<ApiResponse<T>>();
+  const res = await api.get(resolveRequestPath(path), { searchParams: cleaned }).json<ApiResponse<T>>();
   if (res.code !== 0) {
     throw new ApiError(res.code, res.msg);
   }
@@ -58,7 +66,7 @@ export async function apiGet<T>(path: string, searchParams?: Record<string, any>
  * Generic POST with automatic response unwrapping.
  */
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
-  const res = await api.post(path, { json: body ?? {} }).json<ApiResponse<T>>();
+  const res = await api.post(resolveRequestPath(path), { json: body ?? {} }).json<ApiResponse<T>>();
   if (res.code !== 0) {
     throw new ApiError(res.code, res.msg);
   }
@@ -71,8 +79,9 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
  */
 export async function apiStream(path: string, body: unknown): Promise<Response> {
   const token = getToken();
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
-  const url = baseUrl ? `${baseUrl}/${path}` : `/${path}`;
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, '') || '';
+  const rel = resolveRequestPath(path).replace(/^\//, '');
+  const url = baseUrl ? `${baseUrl}/${rel}` : resolveRequestPath(path);
 
   const res = await fetch(url, {
     method: 'POST',

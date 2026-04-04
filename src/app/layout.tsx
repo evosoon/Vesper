@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import Script from 'next/script';
 
 import { MSWInit } from '@/mocks/msw-init';
 import { QueryProvider } from '@/lib/providers/query-provider';
+import { ThemeProvider } from '@/lib/providers/theme-provider';
 
 import '@/styles/globals.css';
 
@@ -41,11 +43,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" className={`${jakarta.variable} ${jetbrains.variable}`}>
+    <html lang="zh-CN" className={`${jakarta.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <body>
-        <MSWInit>
-          <QueryProvider>{children}</QueryProvider>
-        </MSWInit>
+        <Script id="vesper-theme-init" strategy="beforeInteractive">
+          {`(function(){try{var k='vesper_theme';var p=localStorage.getItem(k);var pref=p==='light'||p==='dark'||p==='system'?p:'system';var dark=pref==='dark'||(pref==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;if(dark)r.classList.add('dark');else r.classList.remove('dark');r.style.colorScheme=dark?'dark':'light';r.dataset.themePreference=pref;}catch(e){}})();`}
+        </Script>
+        <ThemeProvider>
+          <MSWInit>
+            <QueryProvider>{children}</QueryProvider>
+          </MSWInit>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { createSubmission } from '@/lib/api/submissions';
@@ -13,6 +14,7 @@ interface SubmissionModalProps {
 }
 
 export function SubmissionModal({ trigger }: SubmissionModalProps) {
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -33,6 +35,7 @@ export function SubmissionModal({ trigger }: SubmissionModalProps) {
         reason: data.reason,
         tags: data.tags || undefined,
       });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
       setSuccess(true);
       setTimeout(() => {
         setOpen(false);

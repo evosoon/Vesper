@@ -52,13 +52,14 @@ export function SubNavigation() {
 
   return (
     <div className="border-b border-border-1 bg-surface-1">
-      <div ref={wrapRef} className="relative mx-auto flex max-w-[1200px] gap-1 px-6 max-[900px]:px-4">
+      <div className="mx-auto max-w-[1200px] overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={wrapRef} className="relative flex min-w-min gap-0 px-4 sm:gap-1 sm:px-6">
         {SORT_OPTIONS.map((opt) => (
           <span
             key={opt.key}
             data-active={currentSort === opt.key}
             onClick={() => handleSortChange(opt.key)}
-            className={`cursor-pointer px-5 py-3.5 text-sm font-medium transition-colors duration-200 ${
+            className={`shrink-0 cursor-pointer whitespace-nowrap px-3 py-3 text-[13px] font-medium transition-colors duration-200 sm:px-5 sm:py-3.5 sm:text-sm ${
               currentSort === opt.key ? 'font-semibold text-text-1' : 'text-text-3 hover:text-text-2'
             }`}
           >
@@ -69,6 +70,7 @@ export function SubNavigation() {
           ref={sliderRef}
           className="absolute bottom-0 h-0.5 rounded-t-sm bg-accent transition-[left,width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
         />
+        </div>
       </div>
     </div>
   );

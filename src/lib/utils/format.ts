@@ -33,3 +33,11 @@ export function formatDate(date: string | Date): string {
     day: '2-digit',
   });
 }
+
+/** 用户提交的 url 可能无协议，用于外链 href */
+export function toExternalHref(url: string): string {
+  const t = url.trim();
+  if (!t) return '#';
+  if (/^https?:\/\//i.test(t)) return t;
+  return `https://${t}`;
+}
