@@ -104,10 +104,6 @@ export default function LoginPage() {
           立即注册
         </Link>
       </p>
-
-      <div className="mt-4 rounded-badge bg-surface-3 px-3 py-2 text-center text-[12px] text-text-3">
-        测试账号: <span className="font-mono font-medium text-text-2">evion@vesper.local</span> / <span className="font-mono font-medium text-text-2">admin123</span>
-      </div>
     </div>
   );
 }
