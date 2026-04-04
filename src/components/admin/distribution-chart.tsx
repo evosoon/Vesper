@@ -2,15 +2,37 @@
 
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
-const data = [
-  { name: '工具', value: 35, color: '#2563EB' },
-  { name: '开源', value: 23, color: '#16A34A' },
-  { name: '教程', value: 20, color: '#D97706' },
-  { name: 'Skill', value: 14, color: '#7C3AED' },
-  { name: '论文', value: 8, color: '#E4E4E7' },
-];
+import { CATEGORIES } from '@/lib/utils/constants';
 
-export function DistributionChart() {
+const CATEGORY_COLORS: Record<string, string> = {
+  tool: '#2563EB',
+  repo: '#16A34A',
+  tutorial: '#D97706',
+  skill: '#7C3AED',
+  paper: '#E4E4E7',
+};
+
+interface DistributionChartProps {
+  data?: { name: string; value: number; color: string }[];
+}
+
+export function DistributionChart({ data: externalData }: DistributionChartProps) {
+  const data = externalData ?? CATEGORIES.map((c) => ({
+    name: c.label,
+    value: 0,
+    color: CATEGORY_COLORS[c.key] ?? '#E4E4E7',
+  }));
+
+  const hasData = data.some((d) => d.value > 0);
+
+  if (!hasData) {
+    return (
+      <div className="flex h-[220px] items-center justify-center text-sm text-text-3">
+        暂无分布数据
+      </div>
+    );
+  }
+
   return (
     <ResponsiveContainer width="100%" height={220}>
       <PieChart>
@@ -36,7 +58,7 @@ export function DistributionChart() {
             fontSize: 13,
             boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
           }}
-          formatter={(value, name) => [`${value}%`, name]}
+          formatter={(value, name) => [`${value} 个`, name]}
         />
       </PieChart>
     </ResponsiveContainer>

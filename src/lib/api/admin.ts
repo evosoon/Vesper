@@ -5,6 +5,7 @@ import type {
   AdminSubmissionVO,
   AdminUserListParams,
   AdminUserVO,
+  AppointUserRequest,
   CreateResourceRequest,
   DashboardStats,
   PaginatedList,
@@ -59,6 +60,10 @@ export function getAdminUsers(params?: AdminUserListParams) {
 
 export function updateUser(data: UpdateUserRequest) {
   return apiPost<null>('api/admin/users/update', data);
+}
+
+export function appointUser(data: AppointUserRequest) {
+  return apiPost<null>('api/admin/users/appoint', data);
 }
 
 // Settings

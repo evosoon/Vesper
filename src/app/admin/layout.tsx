@@ -13,6 +13,8 @@ import {
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils/cn';
+import { AdminGuard } from '@/components/layout/admin-guard';
+import { useAuthStore } from '@/lib/stores/auth-store';
 
 const NAV_ITEMS = [
   { label: '仪表盘', href: '/admin', icon: LayoutGrid, section: '概览' },
@@ -24,6 +26,7 @@ const NAV_ITEMS = [
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const user = useAuthStore((s) => s.user);
 
   const sections = NAV_ITEMS.reduce(
     (acc, item) => {
@@ -40,7 +43,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     )?.label ?? '管理后台';
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <AdminGuard>
+      <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
       <aside className="sticky top-0 flex h-screen w-[260px] flex-shrink-0 flex-col overflow-y-auto border-r border-border-1 bg-surface-1 tablet:hidden">
         <div className="flex items-center gap-2.5 border-b border-border-1 px-6 py-5">
@@ -96,11 +100,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
         <div className="mt-auto flex items-center gap-3 border-t border-border-1 bg-surface-2 px-6 py-5">
           <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-purple text-sm font-bold text-white">
-            S
+            {user?.username?.charAt(0).toUpperCase() ?? 'A'}
           </div>
           <div>
-            <div className="text-sm font-semibold">evion</div>
-            <div className="text-xs text-text-3">超级管理员</div>
+            <div className="text-sm font-semibold">{user?.username ?? '管理员'}</div>
+            <div className="text-xs text-text-3">管理员</div>
           </div>
         </div>
       </aside>
@@ -113,5 +117,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <div className="flex-1 overflow-y-auto p-8">{children}</div>
       </div>
     </div>
+    </AdminGuard>
   );
 }

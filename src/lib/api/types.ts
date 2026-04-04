@@ -29,7 +29,7 @@ export interface AuthResponse {
 // ===== Resource =====
 
 export type CategoryType = 'tool' | 'repo' | 'skill' | 'tutorial' | 'paper';
-export type ResourceStatus = 'live' | 'pending' | 'off';
+export type ResourceStatus = 'live' | 'pending' | 'off' | 'draft';
 export type SortType = 'featured' | 'latest' | 'hot';
 
 export interface ResourceVO {
@@ -38,7 +38,7 @@ export interface ResourceVO {
   url: string;
   description: string;
   category: CategoryType;
-  iconUrl: string | null;
+  iconUrl?: string;
   upvoteCount: number;
   commentCount: number;
   isFeatured: boolean;
@@ -69,7 +69,7 @@ export interface HotResourceVO {
   title: string;
   url: string;
   description: string;
-  iconUrl: string | null;
+  iconUrl?: string;
   upvoteCount: number;
 }
 
@@ -103,11 +103,6 @@ export interface CommentListParams {
   resourceId: number;
   page?: number;
   size?: number;
-}
-
-export interface CommentListResponse {
-  total: number;
-  list: CommentVO[];
 }
 
 // ===== Submission =====
@@ -176,8 +171,16 @@ export interface CreateResourceRequest {
   status: ResourceStatus;
 }
 
-export interface UpdateResourceRequest extends CreateResourceRequest {
+export interface UpdateResourceRequest {
   id: number;
+  title?: string;
+  url?: string;
+  description?: string;
+  category?: CategoryType;
+  iconUrl?: string;
+  tags?: string[];
+  isFeatured?: boolean;
+  status?: ResourceStatus;
 }
 
 // ===== Admin Submission =====
@@ -228,6 +231,11 @@ export interface UpdateUserRequest {
   userId: number;
   role?: 'admin' | 'mod' | 'user';
   status?: number;
+}
+
+export interface AppointUserRequest {
+  userId: number;
+  role: 'admin' | 'mod' | 'user';
 }
 
 // ===== Admin Settings =====

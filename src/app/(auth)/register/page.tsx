@@ -3,44 +3,39 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Logo } from '@/components/layout/logo';
 import { register as registerApi } from '@/lib/api/auth';
 import { useAuthStore } from '@/lib/stores/auth-store';
+import { registerSchema, type RegisterFormValues } from '@/lib/utils/schemas';
 
 export default function RegisterPage() {
   const router = useRouter();
   const authLogin = useAuthStore((s) => s.login);
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    if (!username || !email || !password) {
-      setError('请填写所有字段');
-      return;
-    }
-    if (password.length < 8) {
-      setError('密码至少 8 位');
-      return;
-    }
-    setLoading(true);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+  });
+
+  const onSubmit = async (data: RegisterFormValues) => {
+    setServerError('');
     try {
-      const res = await registerApi({ username, email, password });
+      const res = await registerApi(data);
       authLogin(res.token, {
         userId: res.userId,
         username: res.username,
-        role: res.role as 'user' | 'admin',
+        role: res.role,
       });
       router.push('/');
     } catch (err) {
-      setError(err instanceof Error ? err.message : '注册失败');
-    } finally {
-      setLoading(false);
+      setServerError(err instanceof Error ? err.message : '注册失败');
     }
   };
 
@@ -54,48 +49,54 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {error && (
+      {serverError && (
         <div className="mb-4 rounded-badge bg-red-light px-3 py-2 text-[13px] font-medium text-red">
-          {error}
+          {serverError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="mb-1.5 block text-[13px] font-semibold text-text-2">用户名</label>
           <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            {...register('username')}
             className="h-10 w-full rounded-input border border-border-1 bg-surface-2 px-3.5 text-sm outline-none transition-all focus:border-accent focus:bg-surface-1 focus:shadow-[0_0_0_3px_var(--color-accent-light)]"
             placeholder="选择一个用户名"
           />
+          {errors.username && (
+            <p className="mt-1 text-xs text-red">{errors.username.message}</p>
+          )}
         </div>
         <div>
           <label className="mb-1.5 block text-[13px] font-semibold text-text-2">邮箱</label>
           <input
             type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            {...register('email')}
             className="h-10 w-full rounded-input border border-border-1 bg-surface-2 px-3.5 text-sm outline-none transition-all focus:border-accent focus:bg-surface-1 focus:shadow-[0_0_0_3px_var(--color-accent-light)]"
             placeholder="your@email.com"
           />
+          {errors.email && (
+            <p className="mt-1 text-xs text-red">{errors.email.message}</p>
+          )}
         </div>
         <div>
           <label className="mb-1.5 block text-[13px] font-semibold text-text-2">密码</label>
           <input
             type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            {...register('password')}
             className="h-10 w-full rounded-input border border-border-1 bg-surface-2 px-3.5 text-sm outline-none transition-all focus:border-accent focus:bg-surface-1 focus:shadow-[0_0_0_3px_var(--color-accent-light)]"
             placeholder="至少 8 位"
           />
+          {errors.password && (
+            <p className="mt-1 text-xs text-red">{errors.password.message}</p>
+          )}
         </div>
         <button
           type="submit"
-          disabled={loading}
+          disabled={isSubmitting}
           className="h-11 w-full rounded-button bg-accent text-[15px] font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-accent-dark hover:shadow-accent-hover disabled:opacity-60 disabled:hover:transform-none"
         >
-          {loading ? '注册中...' : '注册'}
+          {isSubmitting ? '注册中...' : '注册'}
         </button>
       </form>
 

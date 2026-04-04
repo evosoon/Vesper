@@ -3,7 +3,7 @@ import { create } from 'zustand';
 export interface AuthUser {
   userId: number;
   username: string;
-  role: 'user' | 'admin';
+  role: 'user' | 'mod' | 'admin';
 }
 
 interface AuthState {

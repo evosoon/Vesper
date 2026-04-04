@@ -40,6 +40,7 @@ export const STATUS_MAP: Record<string, string> = {
   live: '已发布',
   pending: '待审核',
   off: '已下线',
+  draft: '草稿',
 };
 
 // ===== Sort Options =====

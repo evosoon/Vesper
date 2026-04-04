@@ -5,7 +5,7 @@ import { LetterAvatar } from '@/components/shared/letter-avatar';
 interface ResourceIconProps {
   title: string;
   url: string;
-  iconUrl: string | null;
+  iconUrl?: string;
   size?: number;
 }
 

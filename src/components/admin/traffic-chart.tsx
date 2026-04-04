@@ -2,17 +2,33 @@
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
-const data = [
-  { name: '周一', views: 650 },
-  { name: '周二', views: 420 },
-  { name: '周三', views: 780 },
-  { name: '周四', views: 550 },
-  { name: '周五', views: 900 },
-  { name: '周六', views: 700 },
-  { name: '周日', views: 850 },
+// TODO: 后端暂无流量统计 API，待后端实现后替换为真实数据
+const PLACEHOLDER_DATA = [
+  { name: '周一', views: 0 },
+  { name: '周二', views: 0 },
+  { name: '周三', views: 0 },
+  { name: '周四', views: 0 },
+  { name: '周五', views: 0 },
+  { name: '周六', views: 0 },
+  { name: '周日', views: 0 },
 ];
 
-export function TrafficChart() {
+interface TrafficChartProps {
+  data?: { name: string; views: number }[];
+}
+
+export function TrafficChart({ data: externalData }: TrafficChartProps) {
+  const data = externalData ?? PLACEHOLDER_DATA;
+  const hasData = data.some((d) => d.views > 0);
+
+  if (!hasData) {
+    return (
+      <div className="flex h-[220px] items-center justify-center text-sm text-text-3">
+        暂无流量数据，待后端接口支持
+      </div>
+    );
+  }
+
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data}>

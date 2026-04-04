@@ -1,8 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 
 import type { ResourceVO } from '@/lib/api/types';
+import { getResourceDetail } from '@/lib/api/resources';
+import { useAuthStore } from '@/lib/stores/auth-store';
 import { CategoryBadge } from '@/components/shared/category-badge';
 import { VoteButton } from '@/components/resources/vote-button';
 import { CommentSection } from '@/components/resources/comment-section';
@@ -13,7 +16,19 @@ interface Props {
   resource: ResourceVO;
 }
 
-export function ResourceDetailClient({ resource }: Props) {
+export function ResourceDetailClient({ resource: serverResource }: Props) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  // Re-fetch on client with auth token to get correct voted status
+  const { data } = useQuery({
+    queryKey: ['resource', serverResource.id],
+    queryFn: () => getResourceDetail(serverResource.id),
+    initialData: serverResource,
+    enabled: isAuthenticated,
+    staleTime: 0,
+  });
+
+  const resource = data;
   const domain = resource.url.replace(/^https?:\/\//, '').split('/')[0];
 
   return (

@@ -12,6 +12,7 @@ import {
   reviewSubmission,
   getAdminUsers,
   updateUser,
+  appointUser,
   getSettings,
   saveSettings,
 } from '@/lib/api/admin';
@@ -22,6 +23,7 @@ import type {
   UpdateResourceRequest,
   ReviewSubmissionRequest,
   UpdateUserRequest,
+  AppointUserRequest,
   SiteSettings,
 } from '@/lib/api/types';
 
@@ -89,6 +91,14 @@ export function useUpdateUser() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: UpdateUserRequest) => updateUser(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'users'] }),
+  });
+}
+
+export function useAppointUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: AppointUserRequest) => appointUser(data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'users'] }),
   });
 }

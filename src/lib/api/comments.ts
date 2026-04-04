@@ -1,13 +1,13 @@
 import { apiGet, apiPost } from './client';
 import type {
   CommentListParams,
-  CommentListResponse,
   CommentVO,
   CreateCommentRequest,
+  PaginatedList,
 } from './types';
 
 export function getComments(params: CommentListParams) {
-  return apiGet<CommentListResponse>('api/comments', params);
+  return apiGet<PaginatedList<CommentVO>>('api/comments', params);
 }
 
 export function createComment(data: CreateCommentRequest) {

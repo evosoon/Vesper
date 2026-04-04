@@ -1,10 +1,12 @@
 'use client';
 
+import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 
-import { useDashboard } from '@/lib/hooks/use-admin';
+import { useDashboard, useAdminResources } from '@/lib/hooks/use-admin';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber } from '@/lib/utils/format';
+import { CATEGORIES } from '@/lib/utils/constants';
 
 const TrafficChart = dynamic(() => import('@/components/admin/traffic-chart').then((m) => m.TrafficChart), {
   ssr: false,
@@ -16,21 +18,40 @@ const DistributionChart = dynamic(
   { ssr: false, loading: () => <Skeleton className="h-[220px] rounded-[10px]" /> },
 );
 
-const ACTIVITIES = [
-  { color: 'var(--color-amber)', text: '<b>新推荐</b> 用户 flowmaster 推荐了 AutoGPT，等待审核', time: '1h' },
-  { color: 'var(--color-accent)', text: '<b>devlion</b> 推荐了 Cursor', time: '3h' },
-  { color: 'var(--color-green)', text: '<b>evion</b> 发布了 Skill 编写实战指南', time: '8h' },
-  { color: 'var(--color-purple)', text: '<b>ai_explorer</b> 注册了新账号', time: '2d' },
-];
+const CATEGORY_COLORS: Record<string, string> = {
+  tool: '#2563EB',
+  repo: '#16A34A',
+  tutorial: '#D97706',
+  skill: '#7C3AED',
+  paper: '#E4E4E7',
+};
 
 export default function AdminDashboardPage() {
   const { data, isLoading } = useDashboard();
+  const { data: resourcesData } = useAdminResources({ size: 1000 });
+
+  // Compute category distribution from real resources data
+  const distributionData = useMemo(() => {
+    const list = resourcesData?.list;
+    if (!list || list.length === 0) return undefined;
+
+    const counts: Record<string, number> = {};
+    list.forEach((r) => {
+      counts[r.category] = (counts[r.category] || 0) + 1;
+    });
+
+    return CATEGORIES.map((c) => ({
+      name: c.label,
+      value: counts[c.key] || 0,
+      color: CATEGORY_COLORS[c.key] ?? '#E4E4E7',
+    }));
+  }, [resourcesData]);
 
   const stats = [
-    { label: '总资源', value: data?.totalResources ?? 0, change: '↑ 3 本周新增' },
-    { label: '注册用户', value: data?.totalUsers ?? 0, change: '↑ 12.4%' },
-    { label: '总投票', value: data?.totalVotes ?? 0, change: '↑ 8.7%' },
-    { label: '待审核', value: data?.pendingSubmissions ?? 0, change: '需要优先处理', warning: true },
+    { label: '总资源', value: data?.totalResources ?? 0 },
+    { label: '注册用户', value: data?.totalUsers ?? 0 },
+    { label: '总投票', value: data?.totalVotes ?? 0 },
+    { label: '待审核', value: data?.pendingSubmissions ?? 0, warning: true },
   ];
 
   return (
@@ -55,9 +76,11 @@ export default function AdminDashboardPage() {
                 {formatNumber(stat.value)}
               </div>
             )}
-            <div className={`mt-1.5 text-xs font-semibold ${stat.warning ? 'text-amber' : 'text-green'}`}>
-              {stat.change}
-            </div>
+            {stat.warning && (
+              <div className="mt-1.5 text-xs font-semibold text-amber">
+                需要优先处理
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -70,29 +93,8 @@ export default function AdminDashboardPage() {
         </div>
         <div className="rounded-card border border-border-1 bg-surface-1 p-6 shadow-card">
           <h3 className="mb-4 text-base font-bold">资源分布</h3>
-          <DistributionChart />
+          <DistributionChart data={distributionData} />
         </div>
-      </div>
-
-      {/* Activity */}
-      <div className="rounded-card border border-border-1 bg-surface-1 p-6 shadow-card">
-        <h3 className="mb-4 text-base font-bold">最近动态</h3>
-        {ACTIVITIES.map((act, i) => (
-          <div
-            key={i}
-            className="flex items-start gap-3 border-t border-dashed border-border-1 py-3 first:border-t-0"
-          >
-            <div
-              className="mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full shadow-[0_0_0_2px_var(--color-surface-1),0_0_0_3px_var(--color-border-1)]"
-              style={{ background: act.color }}
-            />
-            <span
-              className="flex-1 text-sm leading-relaxed text-text-2"
-              dangerouslySetInnerHTML={{ __html: act.text }}
-            />
-            <span className="flex-shrink-0 font-mono text-xs text-text-4">{act.time}</span>
-          </div>
-        ))}
       </div>
     </div>
   );
